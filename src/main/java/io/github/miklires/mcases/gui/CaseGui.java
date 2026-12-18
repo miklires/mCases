@@ -7,7 +7,6 @@ import io.github.miklires.mcases.casebox.RewardDefinition;
 import io.github.miklires.mcases.storage.NoKeyException;
 import io.github.miklires.mcases.storage.PreparedOpen;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -15,12 +14,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public final class CaseGui implements Listener {
-    private static final DecimalFormat CHANCE = new DecimalFormat("0.####");
     private final MCasesPlugin plugin;
     private final CaseService service;
 
@@ -32,12 +31,13 @@ public final class CaseGui implements Listener {
             CaseHolder holder = new CaseHolder(definition);
             Inventory inventory = Bukkit.createInventory(holder, 54, CaseService.color(definition.displayName()));
             holder.inventory(inventory);
-            double total = definition.rewards().stream().mapToDouble(RewardDefinition::weight).sum();
+            DecimalFormat chance = new DecimalFormat("0.####");
+            var chances = definition.rewardChances();
             int slot = 0;
             for (RewardDefinition reward : definition.rewards()) {
                 if (slot >= 45) break;
                 inventory.setItem(slot++, item(material(reward.material()), reward.displayName(), List.of(
-                        "&7Редкость: &f" + reward.rarity(), "&7Шанс: &f" + CHANCE.format(reward.weight() * 100 / total) + "%")));
+                        "&7Редкость: &f" + reward.rarity(), "&7Шанс: &f" + chance.format(chances.get(reward.id()) * 100) + "%")));
             }
             inventory.setItem(49, item(Material.TRIPWIRE_HOOK, "&aОткрыть кейс", List.of(
                     "&7Ключей: &f" + balance, definition.pityThreshold() > 0 ? "&7Гарант: &f" + definition.pityThreshold() : "&7Без гаранта")));
@@ -58,6 +58,14 @@ public final class CaseGui implements Listener {
             }
             animate(player, prepared);
         }));
+    }
+
+    @EventHandler public void onDrag(InventoryDragEvent event) {
+        Inventory top = event.getView().getTopInventory();
+        if (top.getHolder(false) instanceof CaseHolder
+                && event.getRawSlots().stream().anyMatch(slot -> slot < top.getSize())) {
+            event.setCancelled(true);
+        }
     }
 
     private void animate(Player player, PreparedOpen prepared) {

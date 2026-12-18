@@ -1,8 +1,28 @@
 package io.github.miklires.mcases.casebox;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public record CaseDefinition(String id, String displayName, int pityThreshold, List<RewardDefinition> rewards) {
+    public Map<String, Double> rewardChances() {
+        double largest = maximumWeight(rewards);
+        double total = scaledTotal(rewards, largest);
+        Map<String, Double> chances = new LinkedHashMap<>();
+        for (RewardDefinition reward : rewards) {
+            chances.put(reward.id(), (reward.weight() / largest) / total);
+        }
+        return Map.copyOf(chances);
+    }
+
+    static double maximumWeight(List<RewardDefinition> pool) {
+        return pool.stream().mapToDouble(RewardDefinition::weight).max().orElseThrow();
+    }
+
+    static double scaledTotal(List<RewardDefinition> pool, double largest) {
+        return pool.stream().mapToDouble(reward -> reward.weight() / largest).sum();
+    }
+
     public CaseDefinition {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("Case id is blank");
         if (pityThreshold < 0) throw new IllegalArgumentException("Pity threshold cannot be negative");

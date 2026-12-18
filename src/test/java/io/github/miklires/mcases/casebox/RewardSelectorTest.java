@@ -20,8 +20,25 @@ class RewardSelectorTest {
         assertEquals(RARE, new RewardSelector(new FixedRandom(0)).select(CASE, 4));
     }
 
+    @Test void veryLargeFiniteWeightsDoNotOverflowSamplingOrPreview() {
+        var a = new RewardDefinition("a", "A", Rarity.COMMON, Double.MAX_VALUE, "STONE", List.of());
+        var b = new RewardDefinition("b", "B", Rarity.RARE, Double.MAX_VALUE, "DIAMOND", List.of());
+        var definition = new CaseDefinition("large", "Large", 0, List.of(a, b));
+        assertEquals(0.5, definition.rewardChances().get(a.id()).doubleValue());
+        assertEquals(0.5, definition.rewardChances().get(b.id()).doubleValue());
+        assertEquals(a, new RewardSelector(new FixedRandom(0.49)).select(definition, 0));
+        assertEquals(b, new RewardSelector(new FixedRandom(0.51)).select(definition, 0));
+    }
+
+    @Test void pityThresholdStillAppliesAtMaximumCount() {
+        assertEquals(RARE, new RewardSelector(new FixedRandom(0)).select(CASE, Integer.MAX_VALUE));
+    }
+
     private record FixedRandom(double value) implements RandomGenerator {
         @Override public long nextLong() { return (long) (value * Long.MAX_VALUE); }
-        @Override public double nextDouble(double bound) { return value * bound; }
+        @Override public double nextDouble(double bound) {
+            if (!(bound > 0) || !Double.isFinite(bound)) throw new IllegalArgumentException("Invalid bound");
+            return value * bound;
+        }
     }
 }

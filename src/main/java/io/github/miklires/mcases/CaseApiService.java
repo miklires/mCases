@@ -14,9 +14,9 @@ final class CaseApiService implements MCasesApi {
     @Override public List<String> caseIds() { return List.copyOf(service.catalog().all().keySet()); }
     @Override public List<RewardView> rewards(String caseId) {
         CaseDefinition definition = service.catalog().find(caseId).orElseThrow(() -> new IllegalArgumentException("Unknown case: " + caseId));
-        double total = definition.rewards().stream().mapToDouble(item -> item.weight()).sum();
+        var chances = definition.rewardChances();
         return definition.rewards().stream().map(item -> new RewardView(
-                item.id(), item.displayName(), item.rarity(), item.weight() / total)).toList();
+                item.id(), item.displayName(), item.rarity(), chances.get(item.id()))).toList();
     }
     @Override public CompletableFuture<Integer> keyBalance(UUID playerId, String caseId) { return service.balance(playerId, caseId); }
     @Override public CompletableFuture<Void> giveKeys(UUID playerId, String caseId, int amount) {

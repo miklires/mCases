@@ -11,15 +11,16 @@ public final class RewardSelector {
     }
 
     public RewardDefinition select(CaseDefinition definition, int openingsSinceRare) {
-        boolean pity = definition.pityThreshold() > 0 && openingsSinceRare + 1 >= definition.pityThreshold();
+        boolean pity = definition.pityThreshold() > 0 && openingsSinceRare >= definition.pityThreshold() - 1;
         List<RewardDefinition> pool = pity
                 ? definition.rewards().stream().filter(r -> r.rarity().isPityEligible()).toList()
                 : definition.rewards();
-        double total = pool.stream().mapToDouble(RewardDefinition::weight).sum();
+        double largest = CaseDefinition.maximumWeight(pool);
+        double total = CaseDefinition.scaledTotal(pool, largest);
         double target = random.nextDouble(total);
         double cursor = 0;
         for (RewardDefinition reward : pool) {
-            cursor += reward.weight();
+            cursor += reward.weight() / largest;
             if (target < cursor) return reward;
         }
         return pool.getLast();
