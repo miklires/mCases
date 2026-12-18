@@ -9,7 +9,6 @@ import io.github.miklires.mcases.gui.CaseGui;
 import io.github.miklires.mcases.storage.CaseRepository;
 import io.github.miklires.mcases.util.PluginScheduler;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -33,7 +32,6 @@ public final class MCasesPlugin extends JavaPlugin {
             getServer().getPluginManager().registerEvents(gui, this);
             getServer().getPluginManager().registerEvents(new RecoveryListener(service), this);
             getServer().getServicesManager().register(MCasesApi.class, new CaseApiService(service), this, ServicePriority.Normal);
-            startMetrics();
             getServer().getOnlinePlayers().forEach(service::recover);
             getLogger().info("mCases " + getPluginMeta().getVersion() + " is ready with " + catalog.all().size() + " case(s)");
         } catch (RuntimeException exception) {
@@ -50,8 +48,4 @@ public final class MCasesPlugin extends JavaPlugin {
     public PluginScheduler scheduler() { return scheduler; }
     public void reloadRuntime() { reloadConfig(); catalog.reload(); }
 
-    private void startMetrics() {
-        int id = Math.max(0, getConfig().getInt("metrics.bstats-id", 0));
-        if (getConfig().getBoolean("metrics.enabled", true) && id > 0) new Metrics(this, id);
-    }
 }

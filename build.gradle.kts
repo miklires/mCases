@@ -18,7 +18,6 @@ dependencies {
     implementation(project(":api"))
     compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
     compileOnly("com.h2database:h2:2.3.232")
-    implementation("org.bstats:bstats-bukkit:3.1.0")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("com.h2database:h2:2.3.232")
@@ -30,7 +29,6 @@ tasks {
     shadowJar {
         archiveClassifier.set("")
         archiveFileName.set("mCases-${project.version}.jar")
-        relocate("org.bstats", "io.github.miklires.mcases.libs.bstats")
     }
     build { dependsOn(shadowJar) }
     processResources { filesMatching("plugin.yml") { expand("version" to project.version) } }
