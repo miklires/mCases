@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.github.miklires"
-version = "1.0.2"
+version = "1.0.2-paper26.4.1-beta.1"
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 
@@ -16,7 +16,7 @@ repositories {
 
 dependencies {
     implementation(project(":api"))
-    compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
+    compileOnly("io.papermc.paper:paper-api:26.4.1.build.74-alpha")
     compileOnly("com.h2database:h2:2.3.232")
     implementation("org.bstats:bstats-bukkit:3.1.0")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
